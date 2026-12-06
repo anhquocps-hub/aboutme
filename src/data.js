@@ -46,8 +46,8 @@ export const TEXT = {
       legL: { no: '04', label: 'Học vấn', title: 'Học vấn', sub: '2023 – 2027',
         html: `<p><b>Trường Đại học Công nghệ Thông tin (UIT)</b><br>ĐHQG TP.HCM</p><p>Cử nhân Kỹ thuật phần mềm</p>${chips(['GPA 8.72/10'])}
                <p style="margin-top:14px"><b>Chứng chỉ</b></p><dl class="kv"><dt>TOEIC Nghe – Đọc</dt><dd>680 / 990</dd><dt>TOEIC Nói – Viết</dt><dd>220 / 400</dd></dl>` },
-      armR: { no: '05', label: 'Kinh nghiệm', title: 'Kinh nghiệm', sub: 'Dự án cá nhân và dự án nhóm',
-        html: `${proj('JobFusion', 'Dự án cá nhân · Hệ thống tuyển dụng (ATS) đa doanh nghiệp tích hợp AI', ['Spring Boot', 'Java', 'React', 'PostgreSQL', 'LLM'], [
+      armR: { no: '05', label: 'Kinh nghiệm', title: 'Kinh nghiệm', sub: 'Dự án thực tập, cá nhân và nhóm',
+        html: `${proj('JobFusion', 'Dự án thực tập tại TMA Solutions · tự làm toàn bộ · Hệ thống tuyển dụng (ATS) đa doanh nghiệp tích hợp AI', ['Spring Boot', 'Java', 'React', 'PostgreSQL', 'LLM'], [
           'Mỗi công ty có không gian riêng để đăng tin, nhận CV, xếp lịch phỏng vấn; dữ liệu tách biệt theo từng công ty (multi-tenant), phân quyền 5 vai trò.',
           'AI soạn mô tả công việc, tiêu chí tuyển và tự chấm điểm CV; hàng đợi chạy nền có model dự phòng, giới hạn tần suất và tự thử lại.',
           '<b>Học được:</b> thiết kế hệ thống nhiều vai trò, xử lý tác vụ nền tin cậy, viết spec trước khi code và kiểm thử tự động (JUnit, Testcontainers, Playwright) trên CI.'], [[JOBF, 'Xem demo']])}
@@ -91,8 +91,8 @@ export const TEXT = {
       legL: { no: '04', label: 'Education', title: 'Education', sub: '2023 – 2027',
         html: `<p><b>University of Information Technology (UIT)</b><br>VNU-HCM</p><p>Bachelor of Software Engineering</p>${chips(['GPA 8.72/10'])}
                <p style="margin-top:14px"><b>Certificates</b></p><dl class="kv"><dt>TOEIC Listening &amp; Reading</dt><dd>680 / 990</dd><dt>TOEIC Speaking &amp; Writing</dt><dd>220 / 400</dd></dl>` },
-      armR: { no: '05', label: 'Experience', title: 'Experience', sub: 'Personal and team projects',
-        html: `${proj('JobFusion', 'Personal project · Multi-company applicant tracking system (ATS) with AI', ['Spring Boot', 'Java', 'React', 'PostgreSQL', 'LLM'], [
+      armR: { no: '05', label: 'Experience', title: 'Experience', sub: 'Internship, personal and team projects',
+        html: `${proj('JobFusion', 'Internship project at TMA Solutions · built solo · Multi-company applicant tracking system (ATS) with AI', ['Spring Boot', 'Java', 'React', 'PostgreSQL', 'LLM'], [
           'Each company gets its own workspace to post jobs, collect CVs and schedule interviews; data is isolated per company (multi-tenant) with 5 user roles.',
           'AI drafts job descriptions and hiring criteria and scores every CV; a background queue uses a fallback model, rate limits and retries.',
           '<b>Learned:</b> designing a multi-role system, reliable background jobs, writing specs before code, and automated testing (JUnit, Testcontainers, Playwright) in CI.'], [[JOBF, 'Live demo']])}
