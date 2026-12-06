@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huỳnh Anh Quốc – Fullstack Developer (Fresher)</title>
+<meta name="description" content="Hồ sơ cá nhân 3D của Huỳnh Anh Quốc – sinh viên Kỹ thuật phần mềm UIT, Fullstack Developer (Next.js, NestJS, Java, Supabase, AI agent).">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Huỳnh Anh Quốc – Fullstack Developer (Fresher)">
+<meta property="og:description" content="Hồ sơ cá nhân 3D: nhấn vào từng bộ phận để xem giới thiệu, kỹ năng, học vấn, dự án.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='42' font-size='28' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EAQ%3C/text%3E%3C/svg%3E">
+<style>
+/*FONTS*/
+:root{--ink:#0f172a;--muted:#5b6678;--line:#e3e8f0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#0c0f16;-webkit-font-smoothing:antialiased}
+#track{height:calc(100vh + 372vh);height:calc(100dvh + 372vh);position:relative}
+#app{position:sticky;top:0;display:grid;grid-template-rows:minmax(0,1fr) auto;height:100vh;height:100dvh;min-height:640px;
+  background:radial-gradient(ellipse 60% 55% at 50% 42%,#2b3348 0,#171c29 58%,#0c0f16 100%)}
+#scene{position:relative;overflow:hidden}
+#scene::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);background-size:26px 26px;opacity:.7;
+  -webkit-mask-image:radial-gradient(ellipse 55% 60% at 50% 45%,#000 0,transparent 100%);mask-image:radial-gradient(ellipse 55% 60% at 50% 45%,#000 0,transparent 100%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;display:block}
+#shadow{position:absolute;left:0;top:0;height:34px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,150,255,.32),rgba(120,150,255,0));pointer-events:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;left:0;top:0;pointer-events:auto;border:0;cursor:pointer;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#fff;
+  background:rgba(12,16,26,.88);padding:7px 11px;border-radius:999px;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.45);
+  white-space:nowrap;transition:background .15s,color .15s;will-change:transform}
+.lbl.hot{background:var(--c);color:#fff}
+#labels.small .lbl{font-size:11px;padding:6px 9px}
+.top{position:absolute;top:16px;right:18px;z-index:5;display:flex;gap:10px;align-items:center}
+.lang{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;font:600 12px Inter,system-ui,sans-serif;color:#aab4c8;padding:6px 12px;border-radius:999px;cursor:pointer}
+.lang button.on{background:#fff;color:var(--ink)}
+.hint{position:absolute;left:22px;top:22px;font-size:12.5px;color:#9aa6bd;white-space:nowrap;pointer-events:none}
+
+/* panel */
+#panel{position:absolute;z-index:6;right:22px;top:60px;bottom:18px;width:400px;background:#fff;border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 20px 50px rgba(15,23,42,.14);padding:26px 26px 22px;overflow:auto;opacity:0;transform:translateX(24px);pointer-events:none;
+  transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1);--c:#2563eb}
+#panel.open{opacity:1;transform:none;pointer-events:auto}
+#panel::before{content:"";position:absolute;left:0;top:26px;width:4px;height:44px;background:var(--c);border-radius:0 4px 4px 0}
+#close{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:18px;line-height:1;color:var(--muted)}
+#close:hover{background:#f1f4f9}
+.tag{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:var(--c)}
+#panel h2{font-size:26px;line-height:1.15;margin:6px 0 4px;letter-spacing:-.3px}
+#p-sub{font-size:13px;color:var(--muted);margin-bottom:4px}
+#p-body{margin-top:14px;font-size:14px;line-height:1.6;color:#2a3344}
+#p-body p{margin-bottom:10px}
+#p-body ul{padding-left:18px;margin:10px 0 14px}
+#p-body li{margin-bottom:7px;padding-left:2px}
+#p-body li::marker{color:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 4px}
+.chips span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:10px 16px}
+.kv dt{font-weight:600;color:var(--ink)}
+.btn{display:inline-block;font-weight:600;font-size:13px;color:#fff;background:var(--ink);padding:9px 16px;border-radius:10px;text-decoration:none}
+.btn:hover{background:var(--c)}
+
+@keyframes fup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#panel.flip .tag,#panel.flip h2,#panel.flip #p-sub,#panel.flip #p-body{animation:fup .4s cubic-bezier(.2,.8,.2,1) both}
+#panel.flip h2{animation-delay:.04s}#panel.flip #p-sub{animation-delay:.07s}#panel.flip #p-body{animation-delay:.1s}
+#rail{position:absolute;left:20px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:14px}
+#rail button{position:relative;width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:transparent;cursor:pointer;padding:0;transition:all .25s}
+#rail button:hover{border-color:#fff}
+#rail button.on{background:var(--c);border-color:var(--c);transform:scale(1.35);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 28%,transparent)}
+#rail button span{position:absolute;left:22px;top:50%;transform:translateY(-50%);font:600 11.5px Inter,system-ui,sans-serif;color:#fff;background:rgba(12,16,26,.9);padding:4px 9px;border-radius:999px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+#rail button:hover span,#rail button.on span{opacity:1}
+#cue{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;color:#c4cde0;pointer-events:none;transition:opacity .4s}
+#cue.hide{opacity:0}
+#cue svg{width:18px;height:18px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+/* extra */
+.proj{padding:12px 0 6px;border-top:1px solid var(--line)}.proj:first-child{border-top:0;padding-top:0}
+.proj h3{font-size:17px;color:var(--c)}.ps{font-size:12.5px;color:var(--muted);margin:2px 0 6px}
+.grp{margin-bottom:10px}.grp b{font-size:12px;color:var(--muted);letter-spacing:.3px}
+.cvbtn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font:600 12px Inter,system-ui,sans-serif;color:#fff;background:var(--ink);padding:6px 11px;border-radius:999px;text-decoration:none}
+.cvbtn:hover{background:#2563eb}.cvbtn svg{width:14px;height:14px}
+.who .cvbtn{margin-top:9px}
+/* id card */
+#card{position:relative;margin:0 auto 22px;width:min(1000px,calc(100% - 32px));display:grid;grid-template-columns:auto 1fr auto;gap:26px;align-items:center;
+  background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 26px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+#card::before{content:"";position:absolute;left:50%;top:9px;width:54px;height:7px;border-radius:99px;background:#e8ecf3;transform:translateX(-50%)}
+.who{display:flex;gap:16px;align-items:center;padding-top:6px}
+.mono{width:60px;height:60px;border-radius:16px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;letter-spacing:.5px;flex:none}
+.who h1{font-size:21px;letter-spacing:.4px;line-height:1.1}
+.who .r{font-size:13.5px;color:var(--muted);margin-top:4px}
+.who .id{font-size:10.5px;letter-spacing:1.5px;color:#8792a6;margin-top:7px;font-weight:600}
+.ct{display:grid;grid-template-columns:1fr 1fr;gap:9px 22px;padding-top:6px;font-size:13.5px}
+.ct a,.ct span{display:flex;align-items:center;gap:8px;color:#2a3344;text-decoration:none;min-width:0}
+.ct a:hover{color:#2563eb}
+.ct svg{width:16px;height:16px;flex:none;color:var(--ink)}
+.code{display:flex;gap:14px;align-items:center;padding-top:6px}
+.qr{width:74px;height:74px;display:block}
+.bar{width:12px;height:74px;display:block}
+@media (max-width:860px){
+  #app{height:100dvh;min-height:0;grid-template-rows:minmax(0,1fr) auto}
+  #rail{left:10px;gap:11px}
+  #cue{bottom:10px}
+  #panel{left:12px;right:12px;top:auto;bottom:12px;width:auto;height:44%;transform:translateY(24px)}
+  #card{grid-template-columns:1fr;gap:16px;padding:22px 20px;margin-bottom:16px}
+  .code{display:none}
+  .ct{grid-template-columns:1fr 1fr;gap:8px 10px;font-size:12px}
+  .ct a,.ct>span{overflow:hidden;white-space:nowrap}
+  #panel{height:40%}
+  .hint{font-size:11.5px;max-width:58%;white-space:normal;top:20px;left:16px}
+}
+</style>
+</head>
+<body>
+<div id="track">
+<div id="app">
+  <main id="scene">
+    <canvas id="gl"></canvas>
+    <div id="shadow"></div>
+    <div id="labels"></div>
+    <div class="top"><div class="lang"><button data-l="vi" class="on">VI</button><button data-l="en">EN</button></div></div>
+    <div class="hint" data-i="hint"></div>
+    <nav id="rail" aria-label="sections"></nav>
+    <div id="cue"><span data-i="cue"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+    <aside id="panel" role="dialog" aria-live="polite">
+      <button id="close" type="button">×</button>
+      <div class="tag" id="p-tag"></div>
+      <h2 id="p-title"></h2>
+      <div id="p-sub"></div>
+      <div id="p-body"></div>
+    </aside>
+  </main>
+  <footer id="card">
+    <div class="who">
+      <div class="mono">AQ</div>
+      <div><h1>HUỲNH ANH QUỐC</h1><div class="r" data-i="role"></div><div class="id"><span data-i="idl"></span> · UIT-SE-2027</div><a id="cv" class="cvbtn" href="#">/*I_DL*/<span data-i="cv"></span></a></div>
+    </div>
+    <div class="ct">
+      <span>/*I_PIN*/<span data-i="loc"></span></span>
+      <a href="tel:+84333268006">/*I_PHONE*/0333 268 006</a>
+      <a href="mailto:anhquocps@gmail.com">/*I_MAIL*/anhquocps@gmail.com</a>
+      <a href="/*URL_GH*/" target="_blank" rel="noopener">/*I_GH*/github.com/anhquocps-hub</a>
+      <a href="/*URL_LI*/" target="_blank" rel="noopener">/*I_LI*/LinkedIn</a>
+      <a href="/*URL_FB*/" target="_blank" rel="noopener">/*I_FB*/Facebook</a>
+    </div>
+    <div class="code">/*QR*/ /*BAR*/</div>
+  </footer>
+</div>
+</div>
+<script>window.GLB="/*GLB*/";</script>
+<script>/*JS*/</script>
+</body>
+</html>

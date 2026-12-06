@@ -1,0 +1,17 @@
+{
+  "name": "anhquoc-profile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hồ sơ cá nhân 3D của Huỳnh Anh Quốc",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && npx --yes serve dist"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "qrcode": "^1.5.4",
+    "three": "^0.187.0"
+  },
+  "engines": { "node": ">=18" }
+}

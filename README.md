@@ -1,0 +1,37 @@
+# Hồ sơ 3D – Huỳnh Anh Quốc
+
+Trang tĩnh (Three.js + esbuild). `npm run build` tạo thư mục `dist/` gồm `index.html` (đã nhúng model, font), 2 file CV PDF, ảnh chia sẻ `og.png`.
+
+## Cấu trúc
+- `src/data.js` – nội dung các phần (VI/EN), link GitHub/LinkedIn/Facebook → **sửa nội dung ở đây**
+- `src/main.js` – code 3D, tương tác, cuộn
+- `src/template.html` – giao diện, CSS, thẻ meta/OG
+- `assets/` – model `mannequin_avatar.glb`, font, CV PDF (thay file mới cùng tên để cập nhật CV), `og.png`
+- `tools/gen_mannequin.py` – script sinh lại model (không cần khi deploy)
+- `build.mjs` – gộp mọi thứ vào `dist/`
+
+## Chạy thử trên máy
+```
+npm install
+npm run build
+npx serve dist
+```
+
+## Deploy tự động với Cloudflare Pages (CI/CD)
+1. Tạo repo GitHub, đẩy toàn bộ thư mục này lên (`node_modules` và `dist` đã được ignore).
+2. Vào dash.cloudflare.com → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → chọn repo.
+3. Cấu hình build:
+   - Framework preset: **None**
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+   - (Biến môi trường tùy chọn: `NODE_VERSION = 20`; file `.node-version` đã có sẵn)
+4. **Save and Deploy**. Bạn nhận link dạng `tên-project.pages.dev`.
+
+Từ đó: sửa file → `git push` → Cloudflare tự build và deploy (nhánh `main` là bản chính, nhánh/PR khác có link xem thử riêng).
+
+## Sau khi có link thật
+Trong `src/template.html`, đổi `og:image` thành link tuyệt đối để ảnh xem trước hiện đúng khi chia sẻ:
+`<meta property="og:image" content="https://tên-project.pages.dev/og.png">`
+
+## Cập nhật CV
+Thay `assets/CV_Huynh_Anh_Quoc_VI.pdf` và `assets/CV_Huynh_Anh_Quoc_EN.pdf` bằng bản mới (giữ nguyên tên), rồi push.
