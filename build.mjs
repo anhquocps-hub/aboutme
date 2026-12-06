@@ -35,6 +35,7 @@ html = html.replace('/*FONTS*/', () => fonts)
   .replace('/*I_LI*/', () => I.LI).replace('/*I_FB*/', () => I.FB).replace('/*I_DL*/', () => I.DL)
   .replace('/*GLB*/', () => fs.readFileSync('assets/mannequin_avatar.glb').toString('base64'))
   .replace(/\/\*URL_GH\*\//g, () => GH).replace(/\/\*URL_LI\*\//g, () => LI).replace(/\/\*URL_FB\*\//g, () => FB)
+  .replace('/*AVATAR*/', () => fs.readFileSync('assets/avatar.jpg').toString('base64'))
   .replace('/*QR*/', () => qr).replace('/*BAR*/', () => bar)
   .replace('/*JS*/', () => js);
 fs.mkdirSync('dist', { recursive: true });
