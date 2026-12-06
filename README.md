@@ -36,4 +36,4 @@ https://aboutme.anhquocps.workers.dev
 Nếu đổi domain, sửa `og:url` và `og:image` trong `src/template.html` cho khớp link mới.
 
 ## Cập nhật CV
-Thay `assets/CV_Huynh_Anh_Quoc_VI.pdf` và `assets/CV_Huynh_Anh_Quoc_EN.pdf` bằng bản mới (giữ nguyên tên), rồi push.
+Nguồn CV nằm trong `cv/` (`CV_VI.html`, `CV_EN.html`, `cv.css`, khổ A4 một trang). Sửa HTML, mở bằng Chrome/Edge → In (Ctrl+P) → Lưu dưới dạng PDF (bật "Đồ hoạ nền", lề "Không"), rồi lưu đè `assets/CV_Huynh_Anh_Quoc_VI.pdf` và `assets/CV_Huynh_Anh_Quoc_EN.pdf` (giữ nguyên tên) và push.
