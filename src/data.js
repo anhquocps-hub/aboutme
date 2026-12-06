@@ -15,12 +15,20 @@ const LOG = 'https://github.com/MinhThienNguyen040905/my-log-platform';
 const JOBF = 'https://job-fusion-self.vercel.app';
 const HABIT = 'https://assistanthabitai.vercel.app';
 const HABIT_GH = 'https://github.com/anhquocps-hub/assistant_habit_ai';
+// video nằm trong assets/, build.mjs chép sang dist/
+const JOBF_VIDEO = ['./jobfusion-demo.mp4', './jobfusion-demo.jpg'];
 const chips = (a) => `<div class="chips">${a.map((x) => `<span>${x}</span>`).join('')}</div>`;
 const list = (a) => `<ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>`;
-const btn = (href, t) => `<a class="btn" href="${href}" target="_blank" rel="noopener">${t}</a>`;
+const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 
-// links: [[href, chữ trên nút], ...] — nút đầu là nút chính, các nút sau dạng viền
-const proj = (name, sub, tech, items, links) => `<div class="proj"><h3>${name}</h3><div class="ps">${sub}</div>${chips(tech)}${list(items)}<div class="btns">${links.map(([h, t], i) => btn(h, t).replace('class="btn"', i ? 'class="btn ghost"' : 'class="btn"')).join('')}</div></div>`;
+// links: [[href, chữ trên nút], ...] — nút đầu là nút chính, các nút sau dạng viền.
+// [[video, ảnh bìa], chữ] → nút mở video ngay trên trang
+const link = ([h, t], i) => {
+  const cls = `btn${i ? ' ghost' : ''}`;
+  if (Array.isArray(h)) return `<a class="${cls}" href="${h[0]}" data-video data-poster="${h[1]}">${PLAY}${t}</a>`;
+  return `<a class="${cls}" href="${h}" target="_blank" rel="noopener">${t}</a>`;
+};
+const proj = (name, sub, tech, items, links) => `<div class="proj"><h3>${name}</h3><div class="ps">${sub}</div>${chips(tech)}${list(items)}<div class="btns">${links.map(link).join('')}</div></div>`;
 const grp = (t, a) => `<div class="grp"><b>${t}</b>${chips(a)}</div>`;
 
 export const TEXT = {
@@ -47,14 +55,14 @@ export const TEXT = {
         html: `<p><b>Trường Đại học Công nghệ Thông tin (UIT)</b><br>ĐHQG TP.HCM</p><p>Cử nhân Kỹ thuật phần mềm</p>${chips(['GPA 8.72/10'])}
                <p style="margin-top:14px"><b>Chứng chỉ</b></p><dl class="kv"><dt>TOEIC Nghe – Đọc</dt><dd>680 / 990</dd><dt>TOEIC Nói – Viết</dt><dd>220 / 400</dd></dl>` },
       armR: { no: '05', label: 'Kinh nghiệm', title: 'Kinh nghiệm', sub: 'Dự án thực tập, cá nhân và nhóm',
-        html: `${proj('JobFusion', 'Dự án thực tập tại TMA Solutions · tự làm toàn bộ · Hệ thống tuyển dụng (ATS) đa doanh nghiệp tích hợp AI', ['Spring Boot', 'Java', 'React', 'PostgreSQL', 'LLM'], [
+        html: `${proj('JobFusion', 'Dự án thực tập tại TMA Solutions · Hệ thống tuyển dụng (ATS) đa doanh nghiệp tích hợp AI', ['Spring Boot', 'Java', 'React', 'PostgreSQL', 'LLM'], [
           'Mỗi công ty có không gian riêng để đăng tin, nhận CV, xếp lịch phỏng vấn; dữ liệu tách biệt theo từng công ty (multi-tenant), phân quyền 5 vai trò.',
           'AI soạn mô tả công việc, tiêu chí tuyển và tự chấm điểm CV; hàng đợi chạy nền có model dự phòng, giới hạn tần suất và tự thử lại.',
-          '<b>Học được:</b> thiết kế hệ thống nhiều vai trò, xử lý tác vụ nền tin cậy, viết spec trước khi code và kiểm thử tự động (JUnit, Testcontainers, Playwright) trên CI.'], [[JOBF, 'Xem demo']])}
+          '<b>Học được:</b> thiết kế hệ thống nhiều vai trò, xử lý tác vụ nền tin cậy, viết spec trước khi code và kiểm thử tự động (JUnit, Testcontainers, Playwright) trên CI.'], [[JOBF, 'Xem trang web'], [JOBF_VIDEO, 'Xem video demo']])}
         ${proj('Trợ lý 3 việc', 'Dự án cá nhân · Bot Telegram dùng AI giúp giữ thói quen và theo đuổi mục tiêu', ['Next.js', 'TypeScript', 'Supabase', 'Drizzle', 'grammY', 'OpenAI / Claude'], [
           'Mỗi sáng bot nhắn 3 việc quan trọng nhất kèm giờ làm hợp với lịch tuần; mỗi tối gửi tin chốt ngày để tick bằng một chạm.',
           'AI chia mục tiêu lớn thành lộ trình các việc nhỏ; giờ làm do code tính từ khoảng trống thật trong lịch, không để AI tự quyết.',
-          '<b>Học được:</b> đặt ràng buộc sản phẩm rõ ràng, tách logic xếp lịch thành phần thuần có kiểm thử, vận hành webhook và cron trên Vercel + Supabase.'], [[HABIT, 'Xem demo'], [HABIT_GH, 'Xem trên GitHub']])}
+          '<b>Học được:</b> đặt ràng buộc sản phẩm rõ ràng, tách logic xếp lịch thành phần thuần có kiểm thử, vận hành webhook và cron trên Vercel + Supabase.'], [[HABIT, 'Xem trang web'], [HABIT_GH, 'Xem trên GitHub']])}
         ${proj('myNook', 'Dự án nhóm 2 người · Nền tảng gợi ý quán ăn, quán cà phê',['Next.js', 'NestJS', 'Supabase', 'Llama'], [
           '<b>Vai trò:</b> phụ trách chính frontend, tham gia REST API (NestJS) và thiết kế cơ sở dữ liệu.',
           'Tích hợp mô hình Llama để gợi ý địa điểm theo nhu cầu từng người dùng.',
@@ -92,14 +100,14 @@ export const TEXT = {
         html: `<p><b>University of Information Technology (UIT)</b><br>VNU-HCM</p><p>Bachelor of Software Engineering</p>${chips(['GPA 8.72/10'])}
                <p style="margin-top:14px"><b>Certificates</b></p><dl class="kv"><dt>TOEIC Listening &amp; Reading</dt><dd>680 / 990</dd><dt>TOEIC Speaking &amp; Writing</dt><dd>220 / 400</dd></dl>` },
       armR: { no: '05', label: 'Experience', title: 'Experience', sub: 'Internship, personal and team projects',
-        html: `${proj('JobFusion', 'Internship project at TMA Solutions · built solo · Multi-company applicant tracking system (ATS) with AI', ['Spring Boot', 'Java', 'React', 'PostgreSQL', 'LLM'], [
+        html: `${proj('JobFusion', 'Internship project at TMA Solutions · Multi-company applicant tracking system (ATS) with AI', ['Spring Boot', 'Java', 'React', 'PostgreSQL', 'LLM'], [
           'Each company gets its own workspace to post jobs, collect CVs and schedule interviews; data is isolated per company (multi-tenant) with 5 user roles.',
           'AI drafts job descriptions and hiring criteria and scores every CV; a background queue uses a fallback model, rate limits and retries.',
-          '<b>Learned:</b> designing a multi-role system, reliable background jobs, writing specs before code, and automated testing (JUnit, Testcontainers, Playwright) in CI.'], [[JOBF, 'Live demo']])}
+          '<b>Learned:</b> designing a multi-role system, reliable background jobs, writing specs before code, and automated testing (JUnit, Testcontainers, Playwright) in CI.'], [[JOBF, 'Visit website'], [JOBF_VIDEO, 'Watch demo video']])}
         ${proj('3-Task Assistant', 'Personal project · AI Telegram bot for habits and long-term goals', ['Next.js', 'TypeScript', 'Supabase', 'Drizzle', 'grammY', 'OpenAI / Claude'], [
           'Every morning the bot sends the 3 most important tasks with times that fit the weekly schedule; every evening it sends a one-tap day review.',
           'AI breaks big goals into a roadmap of small tasks; task times are computed by code from real free slots, never decided by the AI.',
-          '<b>Learned:</b> setting clear product constraints, keeping the scheduler as pure tested logic, and running webhooks and cron on Vercel + Supabase.'], [[HABIT, 'Live demo'], [HABIT_GH, 'View on GitHub']])}
+          '<b>Learned:</b> setting clear product constraints, keeping the scheduler as pure tested logic, and running webhooks and cron on Vercel + Supabase.'], [[HABIT, 'Visit website'], [HABIT_GH, 'View on GitHub']])}
         ${proj('myNook', 'Team of 2 · Restaurant and cafe recommendation platform',['Next.js', 'NestJS', 'Supabase', 'Llama'], [
           '<b>Role:</b> led the frontend, contributed to REST APIs (NestJS) and database design.',
           'Integrated a Llama model to recommend places matching each user\'s needs.',

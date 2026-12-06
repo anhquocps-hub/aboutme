@@ -252,6 +252,21 @@ ORDER.forEach((id) => secIO.observe(secEl[id]));
 
 addEventListener('scroll', () => { cueEl.classList.toggle('hide', scrollY > 30); }, { passive: true });
 
+// nút video trong phần dự án: mở khung xem video ngay trên trang
+const vidDlg = $('#vid'), vidEl = vidDlg.querySelector('video');
+secsEl.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-video]');
+  if (!a || !vidDlg.showModal) return; // trình duyệt quá cũ: mở thẳng file video
+  e.preventDefault();
+  vidEl.poster = a.dataset.poster || '';
+  vidEl.src = a.getAttribute('href');
+  vidDlg.showModal();
+  vidEl.play().catch(() => {});
+});
+$('#vid-x').addEventListener('click', () => vidDlg.close());
+vidDlg.addEventListener('click', (e) => { if (e.target === vidDlg) vidDlg.close(); }); // bấm ra ngoài để đóng
+vidDlg.addEventListener('close', () => { vidEl.pause(); vidEl.removeAttribute('src'); vidEl.load(); });
+
 /* ---------- language ---------- */
 function setLang(l) {
   lang = l; const t = TEXT[l];
