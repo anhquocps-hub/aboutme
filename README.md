@@ -29,9 +29,11 @@ npx serve dist
 
 Từ đó: sửa file → `git push` → Cloudflare tự build và deploy (nhánh `main` là bản chính, nhánh/PR khác có link xem thử riêng).
 
-## Sau khi có link thật
-Trong `src/template.html`, đổi `og:image` thành link tuyệt đối để ảnh xem trước hiện đúng khi chia sẻ:
-`<meta property="og:image" content="https://tên-project.pages.dev/og.png">`
+## Bản đang chạy
+Trang hiện deploy bằng Cloudflare **Worker** (build `npm run build`, deploy `npx wrangler deploy`), cấu hình trong `wrangler.jsonc` (phục vụ thư mục `dist/`):
+https://aboutme.anhquocps.workers.dev
+
+Nếu đổi domain, sửa `og:url` và `og:image` trong `src/template.html` cho khớp link mới.
 
 ## Cập nhật CV
 Thay `assets/CV_Huynh_Anh_Quoc_VI.pdf` và `assets/CV_Huynh_Anh_Quoc_EN.pdf` bằng bản mới (giữ nguyên tên), rồi push.

@@ -1,0 +1,8 @@
+{
+  // Cloudflare Worker chỉ phục vụ file tĩnh trong dist/ (tạo bởi `npm run build`)
+  "name": "aboutme",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
