@@ -1,8 +1,12 @@
 {
-  // Cloudflare Worker chỉ phục vụ file tĩnh trong dist/ (tạo bởi `npm run build`)
+  // Cloudflare Worker phục vụ file tĩnh trong dist/ (tạo bởi `npm run build`).
+  // Riêng file .mp4 đi qua worker/index.js để hỗ trợ tải từng đoạn (Safari cần để phát video).
   "name": "aboutme",
   "compatibility_date": "2026-11-01",
+  "main": "worker/index.js",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/*.mp4"]
   }
 }

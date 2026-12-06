@@ -42,5 +42,5 @@ fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', html);
 for (const f of ['CV_Huynh_Anh_Quoc_VI.pdf', 'CV_Huynh_Anh_Quoc_EN.pdf', 'jobfusion-demo.mp4', 'jobfusion-demo.jpg']) fs.copyFileSync('assets/' + f, 'dist/' + f);
 if (fs.existsSync('assets/og.png')) fs.copyFileSync('assets/og.png', 'dist/og.png');
-fs.writeFileSync('dist/_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/*.pdf\n  Cache-Control: public, max-age=3600\n/*.mp4\n  Cache-Control: public, max-age=86400\n');
+fs.writeFileSync('dist/_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/*.pdf\n  Cache-Control: public, max-age=3600\n');
 console.log('built', (html.length / 1024).toFixed(0) + ' KB');
