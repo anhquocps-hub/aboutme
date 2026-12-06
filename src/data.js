@@ -21,13 +21,12 @@ const grp = (t, a) => `<div class="grp"><b>${t}</b>${chips(a)}</div>`;
 
 export const TEXT = {
   vi: {
-    hint: 'Cuộn xuống để xem từng phần · bấm vào mảnh để xem ngay',
+    hint: 'Bấm vào từng mảnh để xem phần tương ứng · cuộn xuống để đọc toàn bộ',
     cue: 'Cuộn xuống',
     role: 'Fullstack Developer (Fresher)',
     loc: 'Linh Xuân, Thủ Đức, TP.HCM',
     idl: 'MÃ ĐỊNH DANH',
     cv: 'Tải CV',
-    close: 'Đóng',
     parts: {
       head: { no: '01', label: 'Giới thiệu', title: 'Huỳnh Anh Quốc', sub: 'Sinh viên năm cuối · Kỹ thuật phần mềm, UIT',
         html: `<p>Mình là sinh viên năm cuối ngành Kỹ thuật phần mềm tại Trường Đại học Công nghệ Thông tin (UIT), đang theo hướng Fullstack Developer, mạnh về frontend.</p>
@@ -59,13 +58,12 @@ export const TEXT = {
     },
   },
   en: {
-    hint: 'Scroll down to explore each part · or click a piece',
+    hint: 'Click a piece to jump to its section · scroll down to read everything',
     cue: 'Scroll down',
     role: 'Fullstack Developer (Entry-level)',
     loc: 'Linh Xuan, Thu Duc, HCMC',
     idl: 'IDENTITY CODE',
     cv: 'Download CV',
-    close: 'Close',
     parts: {
       head: { no: '01', label: 'About', title: 'Huỳnh Anh Quốc', sub: 'Final-year student · Software Engineering, UIT',
         html: `<p>I'm a final-year Software Engineering student at the University of Information Technology (UIT), heading toward a Fullstack Developer role with a strength in frontend.</p>

@@ -3,11 +3,11 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { PIECES, TEXT } from './data.js';
 
 const $ = (s) => document.querySelector(s);
-const sceneEl = $('#scene'), canvas = $('#gl'), labelsEl = $('#labels'), panel = $('#panel'), shadowEl = $('#shadow');
+const sceneEl = $('#scene'), canvas = $('#gl'), labelsEl = $('#labels'), shadowEl = $('#shadow');
 const params = new URLSearchParams(location.search);
 const fast = params.has('fast') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lang = 'vi';
-let selected = null, hovered = null;
+let hovered = null;
 
 /* ---------- renderer / lights ---------- */
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -146,7 +146,7 @@ const pieces = PIECES.map((def, i) => {
   const ang = i * 1.9 + 0.7;
   const from = new THREE.Vector3(Math.cos(ang) * 9 + cx * 0.8, Math.sin(ang * 1.3) * 5 + cy * 0.5, -7 - (i % 3) * 2);
   const rot = new THREE.Vector3(Math.sin(ang * 2) * 1.6, Math.cos(ang) * 1.6, Math.sin(ang * 3) * 1.2);
-  return { def, mesh: obj, mats, from, rot, ioff: new THREE.Vector3(...def.rest), opacity: 1, glow: 0, delay: i * 0.13, e: fast ? 1 : 0 };
+  return { def, mesh: obj, mats, from, rot, glow: 0, delay: i * 0.13, e: fast ? 1 : 0 };
 });
 
 // display plinth
@@ -164,7 +164,7 @@ pieces.forEach((p) => {
   const b = document.createElement('button');
   b.className = 'lbl'; b.dataset.id = p.def.id; b.type = 'button';
   b.style.setProperty('--c', '#' + p.def.color.toString(16).padStart(6, '0'));
-  b.addEventListener('click', (ev) => { ev.stopPropagation(); toggle(p.def.id); });
+  b.addEventListener('click', (ev) => { ev.stopPropagation(); goTo(p.def.id); });
   b.addEventListener('pointerenter', () => { hovered = p.def.id; });
   b.addEventListener('pointerleave', () => { if (hovered === p.def.id) hovered = null; });
   labelsEl.appendChild(b);
@@ -173,11 +173,9 @@ pieces.forEach((p) => {
 
 /* ---------- layout ---------- */
 const FOV = THREE.MathUtils.degToRad(camera.fov);
-let W = 1, H = 1, pxPerUnit = 50, wide = true;
-const PANEL_W = 400;
+let W = 1, H = 1, pxPerUnit = 50;
 function resize() {
   W = sceneEl.clientWidth; H = sceneEl.clientHeight;
-  wide = W > 860;
   renderer.setSize(W, H, false);
   camera.aspect = W / H;
   const needH = 12.7 / 2 / Math.tan(FOV / 2);
@@ -213,77 +211,62 @@ canvas.addEventListener('pointermove', (ev) => {
 canvas.addEventListener('pointerup', (ev) => {
   const wasClick = down && moved <= 5;
   down = null;
-  if (wasClick) { const id = pick(ev); id ? toggle(id) : close(); }
+  if (wasClick) { const id = pick(ev); if (id) goTo(id); }
 });
 canvas.addEventListener('pointerleave', () => { if (!down) hovered = null; });
-addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-$('#close').addEventListener('click', close);
 
+/* ---------- màn hình thông tin ---------- */
 const ORDER = ['head', 'torso', 'armL', 'legL', 'armR', 'legR'];
-const STEP_VH = 0.62, LEAD = 0.2;
 const colorOf = (id) => '#' + PIECES.find((p) => p.id === id).color.toString(16).padStart(6, '0');
-const railEl = $('#rail'), cueEl = $('#cue');
-const railBtn = {};
-ORDER.forEach((id, i) => {
+const tabsEl = $('#tabs'), secsEl = $('#secs'), cueEl = $('#cue'), heroEl = $('#app');
+const tabBtn = {}, secEl = {};
+ORDER.forEach((id) => {
   const b = document.createElement('button');
   b.type = 'button'; b.style.setProperty('--c', colorOf(id));
-  b.innerHTML = '<span></span>';
   b.addEventListener('click', () => goTo(id));
-  railEl.appendChild(b); railBtn[id] = b;
+  tabsEl.appendChild(b); tabBtn[id] = b;
+  const s = document.createElement('article');
+  s.className = 'sec'; s.id = id; s.dataset.id = id; s.style.setProperty('--c', colorOf(id));
+  s.innerHTML = '<div class="tag"></div><h2></h2><div class="sub"></div><div class="body"></div>';
+  secsEl.appendChild(s); secEl[id] = s;
 });
-function stepY(i) { return Math.ceil((i * STEP_VH - LEAD) * innerHeight) + 2; } // i = 1..6
-function stepFromScroll() { return Math.min(ORDER.length, Math.max(0, Math.floor((scrollY + LEAD * innerHeight) / (STEP_VH * innerHeight)))); }
-let lastStep = 0;
-function goTo(id) { // bấm vào mảnh / chấm điều hướng: cuộn tới đúng mốc rồi mở
-  const i = ORDER.indexOf(id) + 1;
-  lastStep = i;
-  scrollTo(0, stepY(i));
-  open(id);
+const scrollMode = () => (fast ? 'auto' : 'smooth');
+function goTo(id, instant) { // bấm vào mảnh / nhãn / tab: cuộn tới phần tương ứng
+  secEl[id].scrollIntoView({ behavior: instant ? 'auto' : scrollMode(), block: 'start' });
+  history.replaceState(null, '', '#' + id);
 }
-function toggle(id) { selected === id ? close() : goTo(id); }
-function open(id) {
-  const changed = selected !== id;
-  selected = id; renderPanel();
-  panel.classList.add('open');
-  if (changed) { panel.classList.remove('flip'); void panel.offsetWidth; panel.classList.add('flip'); }
-  syncRail();
+cueEl.addEventListener('click', (e) => { e.preventDefault(); $('#info').scrollIntoView({ behavior: scrollMode() }); });
+
+// tô sáng tab của phần đang nằm giữa màn hình
+let active = null;
+function setActive(id) {
+  if (active === id) return;
+  active = id;
+  ORDER.forEach((k) => tabBtn[k].classList.toggle('on', k === id));
+  if (id) { const b = tabBtn[id]; tabsEl.scrollTo({ left: b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2, behavior: scrollMode() }); }
 }
-function close() { selected = null; panel.classList.remove('open'); syncRail(); }
-function syncRail() {
-  ORDER.forEach((id) => railBtn[id].classList.toggle('on', selected === id));
-  cueEl.classList.toggle('hide', scrollY > 30 || !!selected);
-}
-let ticking = false;
-addEventListener('scroll', () => {
-  if (ticking) return; ticking = true;
-  requestAnimationFrame(() => {
-    ticking = false;
-    const s = stepFromScroll();
-    if (s !== lastStep) { lastStep = s; s === 0 ? close() : open(ORDER[s - 1]); }
-    cueEl.classList.toggle('hide', scrollY > 30 || !!selected);
-  });
-}, { passive: true });
-function renderPanel() {
-  if (!selected) return;
-  const t = TEXT[lang], part = t.parts[selected], def = PIECES.find((p) => p.id === selected);
-  panel.style.setProperty('--c', '#' + def.color.toString(16).padStart(6, '0'));
-  $('#p-tag').textContent = part.no + ' · ' + part.label;
-  $('#p-title').textContent = part.title;
-  $('#p-sub').textContent = part.sub || '';
-  $('#p-sub').style.display = part.sub ? '' : 'none';
-  $('#p-body').innerHTML = part.html;
-  $('#close').setAttribute('aria-label', t.close);
-}
+const secIO = new IntersectionObserver((ents) => {
+  for (const e of ents) { if (e.isIntersecting) setActive(e.target.id); else if (active === e.target.id) setActive(null); }
+}, { rootMargin: '-40% 0px -55% 0px' });
+ORDER.forEach((id) => secIO.observe(secEl[id]));
+
+addEventListener('scroll', () => { cueEl.classList.toggle('hide', scrollY > 30); }, { passive: true });
 
 /* ---------- language ---------- */
 function setLang(l) {
   lang = l; const t = TEXT[l];
   document.documentElement.lang = l;
   pieces.forEach((p) => { labelEls[p.def.id].textContent = t.parts[p.def.id].label; });
-  ORDER.forEach((id) => { railBtn[id].firstChild.textContent = t.parts[id].label; });
+  ORDER.forEach((id) => {
+    const part = t.parts[id], s = secEl[id], sub = s.querySelector('.sub');
+    tabBtn[id].textContent = part.label;
+    s.querySelector('.tag').textContent = part.no + ' · ' + part.label;
+    s.querySelector('h2').textContent = part.title;
+    sub.textContent = part.sub || ''; sub.hidden = !part.sub;
+    s.querySelector('.body').innerHTML = part.html;
+  });
   document.querySelectorAll('[data-i]').forEach((el) => { el.textContent = t[el.dataset.i]; });
   document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.l === l));
-  renderPanel();
 }
 document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.l)));
 setLang(params.get('lang') === 'en' ? 'en' : 'vi');
@@ -300,36 +283,25 @@ document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('cli
 /* ---------- loop ---------- */
 const clock = new THREE.Clock();
 const v = new THREE.Vector3();
-let yaw = 0, gx = 0, gy = BASE_Y, gs = 1;
+let yaw = 0;
 const easeBack = (t) => { const c1 = 1.1, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  const tx = selected && wide ? -(PANEL_W + 24) / 2 / pxPerUnit : 0;
-  const ts = selected && !wide ? 0.6 : 1;
-  const ty = selected && !wide ? 1.3 : BASE_Y;
-  const gl = fast ? 1 : 0.08;
-  gx += (tx - gx) * gl; gy += (ty - gy) * gl; gs += (ts - gs) * gl;
-  group.position.set(gx, gy + Math.sin(t * 1.1) * 0.05, 0); group.scale.setScalar(gs);
-  const targetYaw = userYaw + (selected ? 0 : mx * 0.12 + Math.sin(t * 0.5) * 0.06);
+  group.position.y = BASE_Y + Math.sin(t * 1.1) * 0.05;
+  const targetYaw = userYaw + mx * 0.12 + Math.sin(t * 0.5) * 0.06;
   yaw += (targetYaw - yaw) * (fast ? 1 : 0.07);
   group.rotation.y = yaw;
 
   for (const p of pieces) {
     if (p.e < 1) p.e = Math.min(1, p.e + dt / 0.95 * (t > p.delay ? 1 : 0));
-    const e = p.e <= 0 ? 0 : easeBack(p.e);
-    const id = p.def.id;
-    const isSel = selected === id, isHov = hovered === id;
+    const k = 1 - (p.e <= 0 ? 0 : easeBack(p.e));
     const r = p.def.rest;
-    const target = v.set(r[0], r[1], r[2]); // không tách mảnh khi chọn/hover
-    p.ioff.lerp(target, fast ? 1 : 0.12);
-    const k = 1 - e;
-    p.mesh.position.set(p.from.x * k + p.ioff.x, p.from.y * k + p.ioff.y, p.from.z * k + p.ioff.z);
+    p.mesh.position.set(p.from.x * k + r[0], p.from.y * k + r[1], p.from.z * k + r[2]);
     p.mesh.rotation.set(p.rot.x * k, p.rot.y * k, p.rot.z * k);
-    const wantOp = selected && !isSel ? 0.28 : 1;
-    p.opacity += (wantOp - p.opacity) * (fast ? 1 : 0.12); for (const q of p.mats) { if (q.mat) { q.mat.opacity = p.opacity; q.mat.transparent = p.opacity < 0.999; } else q.out.uniforms.a.value = p.opacity; }
-    const wantGlow = isSel ? 0.55 : isHov ? 0.25 : 0;
-    p.glow += (wantGlow - p.glow) * (fast ? 1 : 0.15); for (const q of p.mats) if (q.mat) { q.mat.emissive.setRGB(p.glow * 0.6, p.glow * 0.6, p.glow * 0.6); }
+    const wantGlow = hovered === p.def.id ? 0.25 : 0;
+    p.glow += (wantGlow - p.glow) * (fast ? 1 : 0.15);
+    for (const q of p.mats) if (q.mat) q.mat.emissive.setRGB(p.glow * 0.6, p.glow * 0.6, p.glow * 0.6);
   }
   canvas.style.cursor = hovered ? 'pointer' : down ? 'grabbing' : 'grab';
 
@@ -339,18 +311,26 @@ function frame() {
     v.set(...p.def.anchor);
     p.mesh.localToWorld(v).project(camera);
     el.style.transform = `translate(${(v.x * 0.5 + 0.5) * W}px, ${(-v.y * 0.5 + 0.5) * H}px) translate(-50%, -50%)`;
-    el.style.opacity = Math.min(1, p.e * 1.2) * (selected && selected !== p.def.id ? 0.35 : 1);
-    el.classList.toggle('hot', hovered === p.def.id || selected === p.def.id);
+    el.style.opacity = Math.min(1, p.e * 1.2);
+    el.classList.toggle('hot', hovered === p.def.id);
   }
   v.set(0, -4.4, 0.3); group.localToWorld(v).project(camera);
-  shadowEl.style.transform = `translate(${(v.x * 0.5 + 0.5) * W}px, ${(-v.y * 0.5 + 0.5) * H}px) translate(-50%, -50%) scale(${gs})`;
+  shadowEl.style.transform = `translate(${(v.x * 0.5 + 0.5) * W}px, ${(-v.y * 0.5 + 0.5) * H}px) translate(-50%, -50%)`;
   shadowEl.style.width = 6.4 * pxPerUnit + 'px';
 
   renderer.render(scene, camera);
-  requestAnimationFrame(frame);
 }
-frame();
+
+// chỉ vẽ 3D khi màn hình 1 còn nhìn thấy (tiết kiệm pin khi đang đọc thông tin)
+let heroOn = true, looping = false;
+function loop() {
+  if (!heroOn) { looping = false; return; }
+  frame();
+  requestAnimationFrame(loop);
+}
+function start() { if (!looping) { looping = true; clock.getDelta(); requestAnimationFrame(loop); } }
+new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; if (heroOn) start(); }).observe(heroEl);
+start();
 
 const hash = location.hash.slice(1);
-if (PIECES.some((p) => p.id === hash)) setTimeout(() => goTo(hash), fast ? 50 : 1800);
-syncRail();
+if (ORDER.includes(hash)) requestAnimationFrame(() => goTo(hash, true));
