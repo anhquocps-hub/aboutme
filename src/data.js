@@ -12,11 +12,15 @@ const FB = 'https://www.facebook.com/anh.quoc.324190?locale=vi_VN';
 const GH = 'https://github.com/anhquocps-hub';
 const NOOK = 'https://github.com/MinhThienNguyen040905/mynook-location-recommendation-system';
 const LOG = 'https://github.com/MinhThienNguyen040905/my-log-platform';
+const JOBF = 'https://job-fusion-self.vercel.app';
+const HABIT = 'https://assistanthabitai.vercel.app';
+const HABIT_GH = 'https://github.com/anhquocps-hub/assistant_habit_ai';
 const chips = (a) => `<div class="chips">${a.map((x) => `<span>${x}</span>`).join('')}</div>`;
 const list = (a) => `<ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 const btn = (href, t) => `<a class="btn" href="${href}" target="_blank" rel="noopener">${t}</a>`;
 
-const proj = (name, sub, tech, items, href, cta) => `<div class="proj"><h3>${name}</h3><div class="ps">${sub}</div>${chips(tech)}${list(items)}${btn(href, cta)}</div>`;
+// links: [[href, chữ trên nút], ...] — nút đầu là nút chính, các nút sau dạng viền
+const proj = (name, sub, tech, items, links) => `<div class="proj"><h3>${name}</h3><div class="ps">${sub}</div>${chips(tech)}${list(items)}<div class="btns">${links.map(([h, t], i) => btn(h, t).replace('class="btn"', i ? 'class="btn ghost"' : 'class="btn"')).join('')}</div></div>`;
 const grp = (t, a) => `<div class="grp"><b>${t}</b>${chips(a)}</div>`;
 
 export const TEXT = {
@@ -42,15 +46,23 @@ export const TEXT = {
       legL: { no: '04', label: 'Học vấn', title: 'Học vấn', sub: '2023 – 2027',
         html: `<p><b>Trường Đại học Công nghệ Thông tin (UIT)</b><br>ĐHQG TP.HCM</p><p>Cử nhân Kỹ thuật phần mềm</p>${chips(['GPA 8.72/10'])}
                <p style="margin-top:14px"><b>Chứng chỉ</b></p><dl class="kv"><dt>TOEIC Nghe – Đọc</dt><dd>680 / 990</dd><dt>TOEIC Nói – Viết</dt><dd>220 / 400</dd></dl>` },
-      armR: { no: '05', label: 'Kinh nghiệm', title: 'Kinh nghiệm', sub: 'Dự án đã tham gia · nhóm 2 người',
-        html: `${proj('myNook', 'Nền tảng gợi ý quán ăn, quán cà phê', ['Next.js', 'NestJS', 'Supabase', 'Llama'], [
+      armR: { no: '05', label: 'Kinh nghiệm', title: 'Kinh nghiệm', sub: 'Dự án cá nhân và dự án nhóm',
+        html: `${proj('JobFusion', 'Dự án cá nhân · Hệ thống tuyển dụng (ATS) đa doanh nghiệp tích hợp AI', ['Spring Boot', 'Java', 'React', 'PostgreSQL', 'LLM'], [
+          'Mỗi công ty có không gian riêng để đăng tin, nhận CV, xếp lịch phỏng vấn; dữ liệu tách biệt theo từng công ty (multi-tenant), phân quyền 5 vai trò.',
+          'AI soạn mô tả công việc, tiêu chí tuyển và tự chấm điểm CV; hàng đợi chạy nền có model dự phòng, giới hạn tần suất và tự thử lại.',
+          '<b>Học được:</b> thiết kế hệ thống nhiều vai trò, xử lý tác vụ nền tin cậy, viết spec trước khi code và kiểm thử tự động (JUnit, Testcontainers, Playwright) trên CI.'], [[JOBF, 'Xem demo']])}
+        ${proj('Trợ lý 3 việc', 'Dự án cá nhân · Bot Telegram dùng AI giúp giữ thói quen và theo đuổi mục tiêu', ['Next.js', 'TypeScript', 'Supabase', 'Drizzle', 'grammY', 'OpenAI / Claude'], [
+          'Mỗi sáng bot nhắn 3 việc quan trọng nhất kèm giờ làm hợp với lịch tuần; mỗi tối gửi tin chốt ngày để tick bằng một chạm.',
+          'AI chia mục tiêu lớn thành lộ trình các việc nhỏ; giờ làm do code tính từ khoảng trống thật trong lịch, không để AI tự quyết.',
+          '<b>Học được:</b> đặt ràng buộc sản phẩm rõ ràng, tách logic xếp lịch thành phần thuần có kiểm thử, vận hành webhook và cron trên Vercel + Supabase.'], [[HABIT, 'Xem demo'], [HABIT_GH, 'Xem trên GitHub']])}
+        ${proj('myNook', 'Dự án nhóm 2 người · Nền tảng gợi ý quán ăn, quán cà phê',['Next.js', 'NestJS', 'Supabase', 'Llama'], [
           '<b>Vai trò:</b> phụ trách chính frontend, tham gia REST API (NestJS) và thiết kế cơ sở dữ liệu.',
           'Tích hợp mô hình Llama để gợi ý địa điểm theo nhu cầu từng người dùng.',
-          '<b>Học được:</b> phối hợp nhóm qua Git, chia module và thống nhất kiến trúc dự án.'], NOOK, 'Xem trên GitHub')}
-        ${proj('myLog', 'Nhật ký thông minh phân tích hành vi và cảm xúc', ['Next.js', 'Java', 'Supabase', 'OpenAI'], [
+          '<b>Học được:</b> phối hợp nhóm qua Git, chia module và thống nhất kiến trúc dự án.'], [[NOOK, 'Xem trên GitHub']])}
+        ${proj('myLog', 'Dự án nhóm 2 người · Nhật ký thông minh phân tích hành vi và cảm xúc',['Next.js', 'Java', 'Supabase', 'OpenAI'], [
           '<b>Vai trò:</b> phụ trách chính frontend, tham gia backend Java, lưu trữ và xác thực với Supabase.',
           'Tích hợp OpenAI để phân tích nội dung nhật ký, nhận diện cảm xúc và đưa ra nhận xét.',
-          '<b>Học được:</b> thiết kế luồng dữ liệu và prompt cho tính năng AI, hoàn thiện sản phẩm đầy đủ chức năng.'], LOG, 'Xem trên GitHub')}` },
+          '<b>Học được:</b> thiết kế luồng dữ liệu và prompt cho tính năng AI, hoàn thiện sản phẩm đầy đủ chức năng.'], [[LOG, 'Xem trên GitHub']])}` },
       legR: { no: '06', label: 'Ngoài code', title: 'Ngoài lập trình', sub: 'Con người đằng sau dòng code',
         html: `<dl class="kv"><dt>Sở thích</dt><dd>Tập gym, dựng video</dd><dt>Quan tâm</dt><dd>AI agent, sản phẩm số, phát triển bản thân</dd>
                <dt>Sách yêu thích</dt><dd>Nhà giả kim (Paulo Coelho)</dd><dt>Hoạt động</dt><dd>Tập gym đều đặn, thuyết trình và làm video trong các dự án</dd></dl>
@@ -79,15 +91,23 @@ export const TEXT = {
       legL: { no: '04', label: 'Education', title: 'Education', sub: '2023 – 2027',
         html: `<p><b>University of Information Technology (UIT)</b><br>VNU-HCM</p><p>Bachelor of Software Engineering</p>${chips(['GPA 8.72/10'])}
                <p style="margin-top:14px"><b>Certificates</b></p><dl class="kv"><dt>TOEIC Listening &amp; Reading</dt><dd>680 / 990</dd><dt>TOEIC Speaking &amp; Writing</dt><dd>220 / 400</dd></dl>` },
-      armR: { no: '05', label: 'Experience', title: 'Experience', sub: 'Projects · teams of 2',
-        html: `${proj('myNook', 'Restaurant and cafe recommendation platform', ['Next.js', 'NestJS', 'Supabase', 'Llama'], [
+      armR: { no: '05', label: 'Experience', title: 'Experience', sub: 'Personal and team projects',
+        html: `${proj('JobFusion', 'Personal project · Multi-company applicant tracking system (ATS) with AI', ['Spring Boot', 'Java', 'React', 'PostgreSQL', 'LLM'], [
+          'Each company gets its own workspace to post jobs, collect CVs and schedule interviews; data is isolated per company (multi-tenant) with 5 user roles.',
+          'AI drafts job descriptions and hiring criteria and scores every CV; a background queue uses a fallback model, rate limits and retries.',
+          '<b>Learned:</b> designing a multi-role system, reliable background jobs, writing specs before code, and automated testing (JUnit, Testcontainers, Playwright) in CI.'], [[JOBF, 'Live demo']])}
+        ${proj('3-Task Assistant', 'Personal project · AI Telegram bot for habits and long-term goals', ['Next.js', 'TypeScript', 'Supabase', 'Drizzle', 'grammY', 'OpenAI / Claude'], [
+          'Every morning the bot sends the 3 most important tasks with times that fit the weekly schedule; every evening it sends a one-tap day review.',
+          'AI breaks big goals into a roadmap of small tasks; task times are computed by code from real free slots, never decided by the AI.',
+          '<b>Learned:</b> setting clear product constraints, keeping the scheduler as pure tested logic, and running webhooks and cron on Vercel + Supabase.'], [[HABIT, 'Live demo'], [HABIT_GH, 'View on GitHub']])}
+        ${proj('myNook', 'Team of 2 · Restaurant and cafe recommendation platform',['Next.js', 'NestJS', 'Supabase', 'Llama'], [
           '<b>Role:</b> led the frontend, contributed to REST APIs (NestJS) and database design.',
           'Integrated a Llama model to recommend places matching each user\'s needs.',
-          '<b>Learned:</b> teamwork through Git, splitting modules and aligning on architecture.'], NOOK, 'View on GitHub')}
-        ${proj('myLog', 'Smart journal with behavior and emotion analysis', ['Next.js', 'Java', 'Supabase', 'OpenAI'], [
+          '<b>Learned:</b> teamwork through Git, splitting modules and aligning on architecture.'], [[NOOK, 'View on GitHub']])}
+        ${proj('myLog', 'Team of 2 · Smart journal with behavior and emotion analysis',['Next.js', 'Java', 'Supabase', 'OpenAI'], [
           '<b>Role:</b> led the frontend, contributed to the Java backend, storage and authentication with Supabase.',
           'Integrated OpenAI to analyze journal entries, detect emotions and give feedback.',
-          '<b>Learned:</b> designing data flows and prompts for AI features, and shipping a complete product.'], LOG, 'View on GitHub')}` },
+          '<b>Learned:</b> designing data flows and prompts for AI features, and shipping a complete product.'], [[LOG, 'View on GitHub']])}` },
       legR: { no: '06', label: 'Beyond code', title: 'Beyond coding', sub: 'The person behind the code',
         html: `<dl class="kv"><dt>Hobbies</dt><dd>Gym, video editing</dd><dt>Interests</dt><dd>AI agents, digital products, self-growth</dd>
                <dt>Favorite book</dt><dd>The Alchemist (Paulo Coelho)</dd><dt>Activities</dt><dd>Regular gym training; presenting and making videos for projects</dd></dl>
